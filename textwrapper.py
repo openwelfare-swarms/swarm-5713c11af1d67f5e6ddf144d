@@ -27,3 +27,34 @@ def wrap_words(text, width):
     if line:
         lines.append(line)
     return lines
+
+
+def dedent_lines(text):
+    """Remove the longest common leading whitespace from non-blank lines.
+
+    Whitespace-only lines become empty; line endings are kept.
+
+    >>> dedent_lines("    a\\n      b\\n")
+    'a\\n  b\\n'
+    >>> dedent_lines("  x\\n   \\n  y")
+    'x\\n\\ny'
+    >>> dedent_lines("\\tq\\n\\t r\\n")
+    'q\\n r\\n'
+    >>> dedent_lines("no indent\\n  here\\n")
+    'no indent\\n  here\\n'
+    """
+    lines = text.splitlines(keepends=True)
+    margins = [line[:len(line) - len(line.lstrip())]
+               for line in lines if line.strip()]
+    margin = margins[0] if margins else ""
+    for m in margins[1:]:
+        i = 0
+        while i < min(len(m), len(margin)) and m[i] == margin[i]:
+            i += 1
+        margin = margin[:i]
+    out = []
+    for line in lines:
+        body = line.rstrip("\r\n")
+        ending = line[len(body):]
+        out.append((body[len(margin):] if body.strip() else "") + ending)
+    return "".join(out)
